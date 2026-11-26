@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NookSwap — Book Exchange, 2nd Hand Shop & Reader Threads</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      /* Dark Navy & Warm Amber Gold Theme */
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #0f172a;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --primary-dark: #b45309;
+      --accent: #fbbf24;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-title span {
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid var(--bg);
+    }
+
+    .coin-badge {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* Container */
+    .container {
+      padding: 14px 16px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Search Box */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px 11px 38px;
+      border-radius: 999px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Genre Filter Pills */
+    .genre-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .genre-pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e293b, #172033);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-banner-text {
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .hero-add-btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Two-Section Catalog Switcher */
+    .catalog-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+    }
+
+    .sub-filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sub-chip.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--primary);
+      color: #fbbf24;
+    }
+
+    /* Book Cards */
+    .book-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .book-cover {
+      width: 82px;
+      height: 118px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-soft);
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .book-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .book-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .badge-swap { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-lend { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-shop { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-rejected { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .badge-club { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .badge-done { background: rgba(16, 185, 129, 0.25); color: #ecfdf5; border: 1px solid #10b981; }
+
+    .passport-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-family: monospace;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .book-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 5px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-author {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .book-owner-loc {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .book-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+      flex: 1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #0f172a;
+      font-weight: 800;
+      flex: 1;
+    }
+
+    .btn-chat {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-weight: 800;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 13px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Form Elements */
+    .form-group { margin-bottom: 13px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .req-star {
+      color: #f87171;
+      font-weight: 800;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: var(--primary); }
+    .form-control.error-border {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-option {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-option.selected {
+      border-color: var(--primary);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
+    .upload-area {
+      border: 2px dashed #475569;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .upload-area.error-border {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .upload-area img {
+      max-height: 145px;
+      border-radius: 10px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    /* Meetup Info Box */
+    .meetup-pill-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+
+    /* IN-APP CHAT ROOM STYLES */
+    .chat-list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .chat-list-card:active {
+      border-color: var(--primary);
+    }
+
+    .chat-room-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chat-messages-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 270px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .msg-me {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-other {
+      align-self: flex-start;
+      background: var(--surface);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .quick-replies-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .quick-replies-row::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      background: var(--surface);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* AI TAVSIYA SECTION */
+    .ai-hero-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .mood-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .mood-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mood-chip.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      font-weight: 800;
+    }
+
+    .ai-result-card {
+      background: var(--surface);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    /* THREADS / READER THOUGHTS FEED */
+    .thread-composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .composer-top {
+      display: flex;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .thread-textarea {
+      width: 100%;
+      border: none;
+      resize: none;
+      font-size: 14px;
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      min-height: 58px;
+      margin-top: 6px;
+    }
+
+    .thread-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .thread-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .thread-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .thread-book-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 8px;
+    }
+
+    .thread-body {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #e2e8f0;
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
+    .thread-footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .thread-action {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .thread-action.liked {
+      color: #f87171;
+    }
+
+    .thread-replies {
+      margin-top: 10px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-item {
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    /* NOTIFICATIONS VIEW */
+    .back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fbbf24;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .notif-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .notif-card.unread {
+      border-left: 4px solid var(--primary);
+      background: #233044;
+    }
+
+    .notif-card.club-announce {
+      background: linear-gradient(135deg, #273549, #1e293b);
+      border: 1px solid var(--primary);
+    }
+
+    /* Profile & Rewards */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      padding: 10px 8px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .reward-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px 28px;
+      border-top: 1px solid var(--border);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 14px;
+      width: 152px;
+      height: 152px;
+      margin: 12px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .history-item {
+      border-left: 3px solid var(--primary);
+      padding-left: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 0 12px;
+      z-index: 40;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 18px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      max-width: 92%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand" onclick="switchNav('catalog')" style="cursor:pointer;">
+      <div class="brand-logo">N</div>
+      <div class="brand-title">Nook<span>Swap</span></div>
+    </div>
+
+    <div class="header-actions">
+      <button class="notif-btn" onclick="openChatHub()" title="Suhbatlar (Chat)">
+        💬
+      </button>
+      <button class="notif-btn" onclick="openNotifications()" title="Bildirishnomalar">
+        🔔
+        <span class="notif-badge" id="notifCountBadge">3</span>
+      </button>
+      <div class="coin-badge" onclick="switchNav('profile')">
+        🪙 <span id="headerCoins">80</span> BC
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CATALOG -->
+  <main id="view-catalog" class="view active container">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Kitob, muallif yoki shahar qidirish..." oninput="renderBooks()" />
+    </div>
+
+    <div class="genre-pills" id="genrePills">
+      <button class="pill active" onclick="setGenre('Barchasi', this)">Barchasi</button>
+      <button class="pill" onclick="setGenre('Badiiy', this)">Badiiy</button>
+      <button class="pill" onclick="setGenre('Psixologiya', this)">Psixologiya</button>
+      <button class="pill" onclick="setGenre('Biznes', this)">Biznes</button>
+      <button class="pill" onclick="setGenre('Tarix', this)">Tarix</button>
+    </div>
+
+    <div class="hero-banner">
+      <div class="hero-banner-text">Javoningizdagi kitobga yangi hayot bering!</div>
+      <button class="hero-add-btn" onclick="switchNav('add')">+ Qo‘shish</button>
+    </div>
+
+    <div class="catalog-tabs">
+      <button class="tab-btn active" id="tab-exchange" onclick="switchCatalogSection('exchange')">
+        🔄 Exchange Books
+      </button>
+      <button class="tab-btn" id="tab-shop" onclick="switchCatalogSection('shop')">
+        🏷️ 2nd Hand Shop
+      </button>
+    </div>
+
+    <div class="sub-filter-row" id="exchangeSubFilters">
+      <button class="sub-chip active" onclick="setExchangeModeFilter('all', this)">Hammasi</button>
+      <button class="sub-chip" onclick="setExchangeModeFilter('swap', this)">Almashish (Swap)</button>
+      <button class="sub-chip" onclick="setExchangeModeFilter('lend', this)">Vaqtincha ijara</button>
+    </div>
+
+    <div id="bookList" class="book-grid"></div>
+  </main>
+
+  <!-- VIEW 2: AI TAVSIYA -->
+  <section id="view-ai" class="view container">
+    <div class="ai-hero-card">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+        <span style="font-size:20px;">🤖</span>
+        <h2 style="font-size:17px; color:#ffffff;">AI Kitob Tavsiyasi</h2>
+      </div>
+      <p style="font-size:12.5px; color:#cbd5e1; line-height:1.4;">
+        Kayfiyatingiz, maqsadingiz yoki yoqtirgan janringizni yozing — AI NookSwap katalogidan sizga eng mos kitoblarni topib beradi.
+      </p>
+
+      <div class="mood-chips" id="aiMoodChips">
+        <button class="mood-chip active" onclick="selectAiMood('Motivatsiya va odatlar', this)">🚀 Motivatsiya</button>
+        <button class="mood-chip" onclick="selectAiMood('Qalbga yaqin badiiy asar', this)">🌿 Badiiy & Falsafiy</button>
+        <button class="mood-chip" onclick="selectAiMood('Startap va biznes', this)">💡 Biznes & IT</button>
+        <button class="mood-chip" onclick="selectAiMood('Tarix va tafakkur', this)">🏛️ Tarix</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <input type="text" id="aiCustomPrompt" class="form-control" placeholder="Masalan: Imtihonlardan keyin charchoqni oladigan yengil kitob..." />
+      </div>
+
+      <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="generateAiRecommendation()">
+        ✨ Menga kitob tavsiya qil
+      </button>
+    </div>
+
+    <div id="aiRecommendationsBox"></div>
+  </section>
+
+  <!-- VIEW 3: THREADS / KITOBXON FIKRLARI -->
+  <section id="view-threads" class="view container">
+    <div style="margin-bottom:12px;">
+      <h2 style="font-size:18px; color:#ffffff;">💬 Kitobxon Reads</h2>
+      <p style="font-size:12px; color:var(--text-muted);">Kitobni tugatdingizmi? Hissiyot va xulosalaringizni ulashing</p>
+    </div>
+
+    <div class="thread-composer">
+      <div class="composer-top">
+        <div class="avatar-circle" id="composerAvatar">T</div>
+        <div style="flex:1;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="threadBookName" class="form-control" style="padding:7px 10px; font-size:12px; flex:1;" placeholder="📖 Qaysi kitobni tugatdingiz?" />
+            <select id="threadMood" class="form-control" style="padding:7px 8px; font-size:12px; width:auto;">
+              <option value="✨ Ilhomlantirdi">✨ Ilhomlantirdi</option>
+              <option value="🥹 Ta’sirlantirdi">🥹 Ta’sirlantirdi</option>
+              <option value="🧠 Fikrlashga undadi">🧠 Fikrlashga undadi</option>
+              <option value="🔥 Tavsiya qilaman">🔥 Tavsiya qilaman</option>
+            </select>
+          </div>
+          <textarea id="threadText" class="thread-textarea" placeholder="Kitobdan olgan eng kuchli xulosangiz yoki hissiyotlaringizni yozing..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
+        <span style="font-size:11px; color:var(--text-muted);">+5 BookCoins har bir foydali taqriz uchun</span>
+        <button class="btn btn-primary" style="flex:none; padding:8px 16px;" onclick="publishThread()">Ulashish</button>
+      </div>
+    </div>
+
+    <div id="threadsFeed"></div>
+  </section>
+
+  <!-- VIEW 4: NOTIFICATIONS -->
+  <section id="view-notifications" class="view container">
+    <div class="back-bar">
+      <button class="back-btn" onclick="goBackFromNotifications()">← Orqaga qaytish</button>
+      <button class="btn btn-secondary" style="font-size:11px;" onclick="markAllRead()">Barchasi o‘qildi</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <h2 style="font-size:18px; color:#ffffff;">🔔 Bildirishnomalar</h2>
+      <p style="font-size:12px; color:var(--text-muted);">Klub e’lonlari hamda uchrashuv va almashish so‘rovlari</p>
+    </div>
+
+    <div id="notificationsList"></div>
+  </section>
+
+  <!-- VIEW 4.5: IN-APP CHAT HUB & DIRECT ROOM -->
+  <section id="view-chat" class="view container">
+    <!-- Chat List Mode -->
+    <div id="chatListMode">
+      <div class="back-bar">
+        <button class="back-btn" onclick="switchNav('catalog')">← Katalogga qaytish</button>
+        
+      </div>
+      <div style="margin-bottom:14px;">
+        <h2 style="font-size:18px; color:#ffffff;">💬 Kelishuv suhbatlari</h2>
+        
+      </div>
+      <div id="chatRoomsList"></div>
+    </div>
+
+    <!-- Single Chat Room Mode -->
+    <div id="chatRoomMode" style="display:none;">
+      <div class="back-bar">
+        <button class="back-btn" onclick="backToChatList()">← Barcha suhbatlar</button>
+        <span class="badge badge-swap" id="roomStatusBadge">Faol suhbat</span>
+      </div>
+
+      <div class="chat-room-header" id="chatRoomHeaderInfo"></div>
+
+      <div class="chat-messages-box" id="chatMessagesContainer"></div>
+
+      <div class="quick-replies-row">
+        <button class="quick-chip" onclick="sendQuickChat('📍 18-dekabr Bookaholics Club yig‘ilishida ko‘rishamizmi?')">📍 18-dekabr klubda</button>
+        <button class="quick-chip" onclick="sendQuickChat('🏛️ Ertaga soat 16:00 da AKHU kutubxonasi oldida qulaymi?')">🏛️ Ertaga 16:00 kutubxona</button>
+        <button class="quick-chip" onclick="sendQuickChat('✅ Ajoyib, kelishdik! O‘sha vaqtda uchrashamiz.')">✅ Kelishdik!</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chatInputField" class="form-control" placeholder="Xabar yozing (vaqt, manzil...)" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+        <button class="btn btn-primary" style="flex:none; padding:0 16px;" onclick="sendChatMessage()">Yuborish</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: ADD BOOK -->
+  <section id="view-add" class="view container">
+    <h2 style="font-size: 18px; margin-bottom: 14px; color:#ffffff;">📚 Yangi kitob qo‘shish</h2>
+
+    <div class="form-group">
+      <label class="form-label">Bo‘lim va turini tanlang <span class="req-star">*</span></label>
+      <div class="mode-selector">
+        <div class="mode-option selected" data-mode="swap" onclick="selectAddMode('swap', this)">
+          🔄 Almashish<br><span style="font-size:10px;font-weight:400;">Exchange</span>
+        </div>
+        <div class="mode-option" data-mode="lend" onclick="selectAddMode('lend', this)">
+          ⏳ Ijaraga<br><span style="font-size:10px;font-weight:400;">BookCoins garov</span>
+        </div>
+        <div class="mode-option" data-mode="shop" onclick="selectAddMode('shop', this)">
+          🏷️ Sotuvga<br><span style="font-size:10px;font-weight:400;">2nd Hand Shop</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Kitob rasmi (muqovasi) <span class="req-star">*</span></label>
+      <div class="upload-area" id="uploadBox" onclick="document.getElementById('bookImageInput').click()">
+        <input type="file" id="bookImageInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+        <div id="uploadPlaceholder">
+          <div style="font-size: 26px; margin-bottom: 4px;">📷</div>
+          <div style="font-size: 13px; font-weight: 700; color:#f8fafc;">Rasm yuklash uchun bosing</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Kitob muqovasining haqiqiy rasmini yuklang</div>
+        </div>
+        <img id="imagePreview" style="display:none;" alt="Kitob rasmi" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Kitob nomi <span class="req-star">*</span></label>
+      <input type="text" id="bookTitle" class="form-control" placeholder="Masalan: Kichkina shahzoda" oninput="clearError(this)" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Muallif <span class="req-star">*</span></label>
+      <input type="text" id="bookAuthor" class="form-control" placeholder="Masalan: Antuan de Sent-Ekzyuperi" oninput="clearError(this)" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Qayerdansiz? (Shahar / Tuman) <span class="req-star">*</span></label>
+      <input type="text" id="bookLocation" class="form-control" placeholder="Masalan: Xo‘jayli, Urganch, Nukus..." oninput="clearError(this)" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Janr <span class="req-star">*</span></label>
+      <select id="bookGenre" class="form-control" onchange="clearError(this)">
+        <option value="Badiiy">Badiiy</option>
+        <option value="Psixologiya">Psixologiya</option>
+        <option value="Biznes">Biznes</option>
+        <option value="Tarix">Tarix</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="lendFields" style="display:none;">
+      <label class="form-label">Ijara muddati va BookCoins garovi <span class="req-star">*</span></label>
+      <select id="lendDays" class="form-control" onchange="clearError(this)">
+        <option value="14">14 kun (Garov: 30 BookCoins)</option>
+        <option value="21">21 kun (Garov: 40 BookCoins)</option>
+        <option value="7">7 kun (Garov: 20 BookCoins)</option>
+      </select>
+    </div>
+
+    <div id="shopFields" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Sotuv narxi (so‘mda) <span class="req-star">*</span></label>
+        <input type="number" id="bookPrice" class="form-control" placeholder="Masalan: 35000" oninput="clearError(this)" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kitob holati <span class="req-star">*</span></label>
+        <select id="bookCondition" class="form-control" onchange="clearError(this)">
+          <option value="Yangi holatda">✨ Yangi holatda</option>
+          <option value="Yaxshi holatda">👍 Yaxshi holatda</option>
+          <option value="O‘qilgan (belgilari bor)">📖 O‘qilgan (belgilari bor)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Book Passport uchun qisqa izohingiz <span class="req-star">*</span></label>
+      <input type="text" id="bookNote" class="form-control" placeholder="Bu kitob haqida taassurotingiz..." oninput="clearError(this)" />
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="addNewBook()">
+      ✅ Kitobni joylash (+20 BookCoins)
+    </button>
+  </section>
+
+  <!-- VIEW 6: PROFILE & REWARDS -->
+  <section id="view-profile" class="view container">
+    <div class="profile-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:17px; font-weight:800; color:#ffffff;" id="userName">Tumaris</div>
+          <div style="font-size:12px; color:#34d399; margin-top:3px; font-weight:600;">
+            ✔ Telefon va Talaba ID tasdiqlangan
+          </div>
+        </div>
+        <span class="badge badge-swap" id="trustScoreBadge">Trust: 98%</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="profileCoins">80</div>
+          <div class="stat-lbl">BookCoins</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="frozenCoins">0</div>
+          <div class="stat-lbl">Garovda</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="userBooksCount">0</div>
+          <div class="stat-lbl">Kitoblar</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px; margin-bottom:10px; color:#ffffff;">🤝 Kelishilgan uchrashuvlar va almashuvlar</h3>
+    <div id="activeTransactions" style="margin-bottom:18px;"></div>
+
+    <h3 style="font-size:15px; margin-bottom:6px; color:#ffffff;">🎁 BookCoins do‘koni (Hamkorlar)</h3>
+    <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+      Yig‘ilgan BookCoins'larni nashriyot chegirmalari va klub sovg‘alariga almashtiring:
+    </p>
+
+    <div class="reward-card">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:#ffffff;">📘 Falaq Nashr — 15% chegirma</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Istalgan yangi kitob xaridi uchun promokod</div>
+      </div>
+      <button class="btn btn-primary" style="flex:none;" onclick="redeemReward('Falaq Nashr 15% promokod: FALAQ-NS15', 50)">
+        50 BC
+      </button>
+    </div>
+
+    <div class="reward-card">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:#ffffff;">🏷️ 2nd Hand Shop — 5 000 so‘m kupon</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Ishlatilgan kitoblar bozorida chegirma</div>
+      </div>
+      <button class="btn btn-primary" style="flex:none;" onclick="redeemReward('2nd Hand Shop 5 000 so‘m kupon faollashdi!', 40)">
+        40 BC
+      </button>
+    </div>
+
+    <div class="reward-card">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:#ffffff;">🔖 Bookaholics Club — Maxsus xatcho‘p</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">18-dekabr klub uchrashuvida taqdim etiladi</div>
+      </div>
+      <button class="btn btn-primary" style="flex:none;" onclick="redeemReward('Bookaholics Club xatcho‘p vaucheri olindi!', 30)">
+        30 BC
+      </button>
+    </div>
+  </section>
+
+  <!-- MODAL 1: EXCHANGE / MEETUP SCHEDULER MODAL -->
+  <div id="exchangeModal" class="modal-backdrop" onclick="closeModal(event, 'exchangeModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:17px; color:#ffffff;" id="modalActionTitle">🔄 Almashish va uchrashuv</h3>
+        <button class="btn btn-secondary" onclick="document.getElementById('exchangeModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-top:6px;" id="exchangeTargetInfo"></p>
+
+      <div class="form-group" id="offerSelectGroup" style="margin-top:14px;">
+        <label class="form-label">Almashish usulini tanlang <span class="req-star">*</span></label>
+        <select id="offerBookSelect" class="form-control"></select>
+      </div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label class="form-label">📍 Qayerda ko‘rishish qulay? <span class="req-star">*</span></label>
+        <select id="meetupPlaceSelect" class="form-control">
+          <option value="Bookaholics Club yig‘ilishi (18-dekabr)">📚 Bookaholics Club yig‘ilishi (18-dekabr)</option>
+          <option value="AKHU universiteti kutubxonasi / kovorking">🏛️ AKHU universiteti kutubxonasi / kovorking</option>
+          <option value="Shahar markazi / Kafe">☕ Shahar markazi / Kafe</option>
+          <option value="Ilova chatida aniq manzilni kelishamiz">💬 Ilova chatida aniq manzilni kelishamiz</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🕒 Qachon (kun va vaqt)? <span class="req-star">*</span></label>
+        <select id="meetupTimeSelect" class="form-control">
+          <option value="Ertaga, darsdan keyin (15:00 – 17:00)">Ertaga, darsdan keyin (15:00 – 17:00)</option>
+          <option value="18-dekabr, klub uchrashuvi vaqtida">18-dekabr, klub uchrashuvi vaqtida</option>
+          <option value="Dam olish kuni (Shanba / Yakshanba)">Dam olish kuni (Shanba / Yakshanba)</option>
+          <option value="Ilova chatida vaqtni kelishamiz">Ilova chatida vaqtni kelishamiz</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Birinchi xabaringiz (ixtiyoriy)</label>
+        <input type="text" id="exchangeMessage" class="form-control" placeholder="Masalan: Soat 16:00 da kutubxona oldida ko‘rishsak bo‘ladimi?" />
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="confirmExchangeRequest()">
+        📩 So‘rov yuborish va Chatni ochish
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BOOK PASSPORT & QR -->
+  <div id="passportModal" class="modal-backdrop" onclick="closeModal(event, 'passportModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:17px; color:#ffffff;">🛂 Raqamli Book Passport</h3>
+        <button class="btn btn-secondary" onclick="document.getElementById('passportModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+        QR-kod o‘zgarmaydi — har bir yangi o‘quvchi skanerlaganida kitob tarixiga yangi sahifa qo‘shiladi.
+      </p>
+
+      <div class="qr-box">
+        <img id="modalQrImg" src="" alt="Book QR" style="width:130px; height:130px;" />
+      </div>
+      <div style="text-align:center; font-family:monospace; font-weight:700; color:var(--primary); margin-bottom:14px;" id="modalPassportId">
+        #NS-101
+      </div>
+
+      <h4 style="font-size:13px; margin-bottom:10px; color:#ffffff;">📖 O‘quvchilar sayohat tarixi:</h4>
+      <div id="modalHistory"></div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <input type="text" id="newPassportComment" class="form-control" placeholder="Pasportga izoh qoldiring..." />
+        <button class="btn btn-primary" style="flex:none;" onclick="addPassportEntry()">Qo‘shish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-catalog" onclick="switchNav('catalog')">
+      <span class="nav-icon">📚</span>
+      <span>Katalog</span>
+    </button>
+    <button class="nav-item" id="nav-threads" onclick="switchNav('threads')">
+      <span class="nav-icon">💭</span>
+      <span>Fikrlar</span>
+    </button>
+    <button class="nav-item" id="nav-add" onclick="switchNav('add')">
+      <span class="nav-icon">➕</span>
+      <span>Qo‘shish</span>
+    </button>
+    <button class="nav-item" id="nav-ai" onclick="switchNav('ai')">
+      <span class="nav-icon">🤖</span>
+      <span>AI Tavsiya</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchNav('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <script>
+    // Telegram WebApp Init
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let currentUserName = 'Tumaris';
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        currentUserName = u.first_name + (u.last_name ? ' ' + u.last_name : '');
+      }
+    }
+    document.getElementById('userName').textContent = currentUserName;
+    document.getElementById('composerAvatar').textContent = currentUserName.charAt(0).toUpperCase();
+
+    function makeCover(title, bg1, bg2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient></defs>
+        <rect width="200" height="280" rx="12" fill="url(#g)"/>
+        <text x="100" y="135" fill="#f8fafc" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">${title.slice(0,16)}</text>
+        <text x="100" y="160" fill="rgba(248,250,252,0.75)" font-family="sans-serif" font-size="11" text-anchor="middle">NookSwap</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_BOOKS = [
+      {
+        id: 'NS-101',
+        section: 'exchange',
+        mode: 'swap',
+        genre: 'Badiiy',
+        title: 'Kichkina shahzoda',
+        author: 'Antuan de Sent-Ekzyuperi',
+        owner: 'Tumaris',
+        location: 'Xo‘jayli',
+        deposit: 0,
+        days: 0,
+        price: 0,
+        condition: 'Yaxshi',
+        aiTags: 'badiiy falsafiy qalb xotirjamlik yengil',
+        aiReason: 'Qalbga yaqin, falsafiy va o‘qilishi yengil asar qidirayotganlar uchun eng zo‘r tanlov.',
+        image: makeCover('Kichkina shahzoda', '#1e3a8a', '#0f172a'),
+        history: [
+          { reader: 'Tumaris (Xo‘jayli)', date: '17.11.2026', note: 'Bookaholics Club ilk uchrashuvi kitobi.' }
+        ]
+      },
+      {
+        id: 'NS-102',
+        section: 'exchange',
+        mode: 'swap',
+        genre: 'Biznes',
+        title: 'Noldan birga (Zero to One)',
+        author: 'Peter Thiel',
+        owner: 'Azizbek',
+        location: 'Urganch',
+        deposit: 0,
+        days: 0,
+        price: 0,
+        condition: 'Yangi holatda',
+        aiTags: 'biznes it startap innovatsiya kelajak',
+        aiReason: 'Startap qurish va yangi g‘oyalarni noldan yaratish bo‘yicha amaliy qo‘llanma.',
+        image: makeCover('Noldan birga', '#b45309', '#78350f'),
+        history: [
+          { reader: 'Azizbek (Urganch)', date: '20.11.2026', note: 'Startap qurish haqida eng yaxshi kitoblardan biri.' }
+        ]
+      },
+      {
+        id: 'NS-103',
+        section: 'exchange',
+        mode: 'lend',
+        genre: 'Psixologiya',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        owner: 'Madina',
+        location: 'Nukus',
+        deposit: 30,
+        days: 14,
+        price: 0,
+        condition: 'Yangi holatda',
+        aiTags: 'motivatsiya odatlar psixologiya intizom rivojlanish',
+        aiReason: 'Kundalik kichik odatlar orqali katta natijalarga erishish uchun eng kuchli kitob.',
+        image: makeCover('Atomic Habits', '#0f766e', '#115e59'),
+        history: [
+          { reader: 'Madina (Nukus)', date: '21.11.2026', note: '14 kunga ijaraga beraman.' }
+        ]
+      },
+      {
+        id: 'NS-104',
+        section: 'shop',
+        mode: 'shop',
+        genre: 'Tarix',
+        title: 'Sapiens: Insoniyatning qisqacha tarixi',
+        author: 'Yuval Noah Harari',
+        owner: 'Sardor',
+        location: 'Urganch',
+        deposit: 0,
+        days: 0,
+        price: 45000,
+        condition: 'Yaxshi holatda',
+        aiTags: 'tarix tafakkur insoniyat ilm',
+        aiReason: 'Insoniyat tarixi va jamiyat rivojlanishini keng miqyosda tushunish uchun tavsiya etiladi.',
+        image: makeCover('Sapiens', '#334155', '#0f172a'),
+        history: [
+          { reader: 'Sardor (Urganch)', date: '15.11.2026', note: 'Bir marta o‘qilgan, holati a’lo.' }
+        ]
+      }
+    ];
+
+    const DEFAULT_NOTIFICATIONS = [
+      {
+        id: 999,
+        unread: true,
+        isAnnouncement: true,
+        type: 'club',
+        fromUser: 'Bookaholics Club',
+        fromLocation: 'Rasmiy e’lon',
+        bookTitle: 'Keyingi Bookaholics Club uchrashuvi!',
+        offer: '📅 Sana: 18-dekabr',
+        message: 'Keyingi Bookaholics Clubi 18-dekabr sanasida bo‘lib o‘tadi! Kitoblaringizni tayyorlang va yangi muhokamalarga qo‘shiling.',
+        link: 'https://t.me/bookaholics_exchange_club',
+        time: 'Bugun',
+        status: 'info'
+      },
+      {
+        id: 1,
+        chatId: 'chat-azizbek',
+        unread: true,
+        type: 'swap',
+        fromUser: 'Azizbek',
+        fromLocation: 'Urganch',
+        bookTitle: 'Kichkina shahzoda',
+        offer: 'Kitobga kitob: «Noldan birga (Zero to One)»',
+        meetupPlace: 'Bookaholics Club yig‘ilishi (18-dekabr)',
+        meetupTime: '18-dekabr, klub uchrashuvi vaqtida',
+        message: 'Salom! 18-dekabr kuni Bookaholics Club yig‘ilishida almashtirsak bo‘ladimi?',
+        time: '12 daqiqa oldin',
+        status: 'pending'
+      },
+      {
+        id: 2,
+        chatId: 'chat-dilnoza',
+        unread: true,
+        type: 'lend',
+        fromUser: 'Dilnoza',
+        fromLocation: 'Xo‘jayli',
+        bookTitle: 'Atomic Habits',
+        offer: '14 kunlik ijara (30 BookCoins garov)',
+        meetupPlace: 'AKHU universiteti kutubxonasi / kovorking',
+        meetupTime: 'Ertaga, darsdan keyin (15:00 – 17:00)',
+        message: 'Imtihonlardan keyin o‘qib chiqmoqchi edim, 14 kunda qaytaraman.',
+        time: '1 soat oldin',
+        status: 'pending'
+      }
+    ];
+
+    const DEFAULT_CHATS = [
+      {
+        id: 'chat-azizbek',
+        partnerName: 'Azizbek',
+        partnerLocation: 'Urganch',
+        bookTitle: 'Kichkina shahzoda ↔ Noldan birga',
+        meetupPlace: 'Bookaholics Club yig‘ilishi (18-dekabr)',
+        meetupTime: '18-dekabr, klub uchrashuvi vaqtida',
+        messages: [
+          { sender: 'other', text: 'Salom! «Kichkina shahzoda» kitobini 18-dekabr kuni Bookaholics Club yig‘ilishida almashtirsak bo‘ladimi?', time: '14:10' }
+        ]
+      },
+      {
+        id: 'chat-dilnoza',
+        partnerName: 'Dilnoza',
+        partnerLocation: 'Xo‘jayli',
+        bookTitle: 'Atomic Habits (14 kun ijara)',
+        meetupPlace: 'AKHU universiteti kutubxonasi / kovorking',
+        meetupTime: 'Ertaga, darsdan keyin (15:00 – 17:00)',
+        messages: [
+          { sender: 'other', text: 'Assalomu alaykum! Ertaga darsdan keyin AKHU kutubxonasi oldida ko‘risha olamizmi?', time: '13:05' }
+        ]
+      }
+    ];
+
+    const DEFAULT_THREADS = [
+      {
+        id: 101,
+        author: 'Tumaris',
+        location: 'Xo‘jayli',
+        bookTitle: 'Kichkina shahzoda',
+        mood: '🥹 Ta’sirlantirdi',
+        text: 'Bugun bu kitobni qayta tugatdim. Kattalar ko‘pincha raqamlarga berilib, eng muhim narsalarni ko‘z bilan emas, faqat yurak bilan ko‘rish mumkinligini unutib qo‘yisharkan. Har bir sahifasi xotirjamlik beradi.',
+        time: '2 soat oldin',
+        likes: 14,
+        liked: false,
+        replies: [
+          { author: 'Azizbek', text: 'Tulki bilan suhbat qismi menga ham eng kuchli ta’sir qilgan joyi!' }
+        ]
+      },
+      {
+        id: 102,
+        author: 'Madina',
+        location: 'Nukus',
+        bookTitle: 'Atomic Habits',
+        mood: '✨ Ilhomlantirdi',
+        text: 'Har kuni atigi 1% yaxshilanish bir yilda 37 barobar o‘sish berishini tushunganimdan beri kun tartibim butunlay o‘zgardi. O‘qishni endi boshlayotganlarga tavsiya qilaman!',
+        time: 'Kecha',
+        likes: 9,
+        liked: false,
+        replies: []
+      }
+    ];
+
+    const DEFAULT_MY_SHELF = [
+      'Kichkina shahzoda',
+      'Noldan birga (Zero to One)',
+      'O‘tkan kunlar'
+    ];
+
+    let state = JSON.parse(localStorage.getItem('nookswap_state_v10')) || {
+      coins: 80,
+      frozen: 0,
+      trust: 98,
+      books: DEFAULT_BOOKS,
+      myShelf: DEFAULT_MY_SHELF,
+      transactions: [],
+      notifications: DEFAULT_NOTIFICATIONS,
+      chats: DEFAULT_CHATS,
+      threads: DEFAULT_THREADS
+    };
+
+    let currentView = 'catalog';
+    let previousView = 'catalog';
+    let currentSection = 'exchange';
+    let currentGenre = 'Barchasi';
+    let currentExchangeMode = 'all';
+    let selectedAddMode = 'swap';
+    let selectedAiMood = 'Motivatsiya va odatlar';
+    let uploadedImageData = null;
+    let activePassportBookId = null;
+    let pendingActionBookId = null;
+    let pendingActionType = 'swap';
+    let activeChatId = null;
+
+    function saveState() {
+      localStorage.setItem('nookswap_state_v10', JSON.stringify(state));
+      updateBalances();
+      updateNotifBadge();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function clearError(el) {
+      el.classList.remove('error-border');
+    }
+
+    function updateBalances() {
+      document.getElementById('headerCoins').textContent = state.coins;
+      document.getElementById('profileCoins').textContent = state.coins;
+      document.getElementById('frozenCoins').textContent = state.frozen;
+      document.getElementById('userBooksCount').textContent = state.myShelf.length;
+      document.getElementById('trustScoreBadge').textContent = `Trust: ${Math.min(100, state.trust || 98)}%`;
+    }
+
+    function updateNotifBadge() {
+      const count = state.notifications.filter(n => n.status === 'pending' || n.unread).length;
+      const badge = document.getElementById('notifCountBadge');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Navigation
+    function switchNav(viewName) {
+      if (viewName !== 'notifications' && viewName !== 'chat') {
+        previousView = viewName;
+      }
+      currentView = viewName;
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      const navEl = document.getElementById('nav-' + viewName);
+      if (navEl) navEl.classList.add('active');
+
+      if (viewName === 'profile') renderTransactions();
+      if (viewName === 'notifications') renderNotifications();
+      if (viewName === 'threads') renderThreads();
+      if (viewName === 'ai') generateAiRecommendation();
+    }
+
+    function openNotifications() {
+      if (currentView !== 'notifications') {
+        previousView = currentView;
+      }
+      switchNav('notifications');
+    }
+
+    function goBackFromNotifications() {
+      switchNav(previousView || 'catalog');
+    }
+
+    function openTelegramChannel(url) {
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    // IN-APP CHAT HUB & DIRECT ROOM FUNCTIONS
+    function openChatHub() {
+      switchNav('chat');
+      backToChatList();
+    }
+
+    function backToChatList() {
+      activeChatId = null;
+      document.getElementById('chatListMode').style.display = 'block';
+      document.getElementById('chatRoomMode').style.display = 'none';
+      renderChatList();
+    }
+
+    function renderChatList() {
+      const box = document.getElementById('chatRoomsList');
+      if (!state.chats || !state.chats.length) {
+        box.innerHTML = `<div style="background:var(--surface); padding:24px; border-radius:14px; text-align:center; color:var(--text-muted); font-size:13px;">
+          Hozircha faol suhbatlar yo‘q. Katalogdan kitob tanlab so‘rov yuboring!
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = state.chats.map(c => {
+        const lastMsg = c.messages[c.messages.length - 1];
+        return `
+          <div class="chat-list-card" onclick="openChatRoom('${c.id}')">
+            <div class="avatar-circle">${c.partnerName.charAt(0).toUpperCase()}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:14.5px; font-weight:800; color:#ffffff;">${c.partnerName} <span style="font-weight:500; font-size:12px; color:var(--text-muted);">• 📍 ${c.partnerLocation}</span></span>
+                <span style="font-size:11px; color:var(--text-muted);">${lastMsg ? lastMsg.time : ''}</span>
+              </div>
+              <div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:2px;">📖 ${c.bookTitle}</div>
+              <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${lastMsg ? (lastMsg.sender === 'me' ? 'Siz: ' : '') + lastMsg.text : 'Suhbatni boshlang...'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openChatRoom(chatId) {
+      const chat = state.chats.find(c => c.id === chatId);
+      if (!chat) {
+        openChatHub();
+        return;
+      }
+
+      activeChatId = chatId;
+      switchNav('chat');
+      document.getElementById('chatListMode').style.display = 'none';
+      document.getElementById('chatRoomMode').style.display = 'block';
+
+      document.getElementById('chatRoomHeaderInfo').innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="avatar-circle">${chat.partnerName.charAt(0).toUpperCase()}</div>
+          <div style="flex:1;">
+            <div style="font-size:15px; font-weight:800; color:#ffffff;">${chat.partnerName} <span style="font-weight:500; font-size:12px; color:var(--text-muted);">• 📍 ${chat.partnerLocation}</span></div>
+            <div style="font-size:12px; color:var(--primary); font-weight:700;">📖 ${chat.bookTitle}</div>
+          </div>
+        </div>
+        <div class="meetup-pill-box">
+          📍 <b>Joy:</b> ${chat.meetupPlace}<br>
+          🕒 <b>Vaqt:</b> ${chat.meetupTime}
+        </div>
+      `;
+
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const chat = state.chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const box = document.getElementById('chatMessagesContainer');
+
+      box.innerHTML = chat.messages.map(m => `
+        <div class="msg-bubble ${m.sender === 'me' ? 'msg-me' : 'msg-other'}">
+          <div>${m.text}</div>
+          <div class="msg-meta">${m.sender === 'me' ? 'Siz' : chat.partnerName} • ${m.time}</div>
+        </div>
+      `).join('');
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickChat(text) {
+      document.getElementById('chatInputField').value = text;
+      sendChatMessage();
+    }
+
+    function sendChatMessage() {
+      const inp = document.getElementById('chatInputField');
+      const text = inp.value.trim();
+      if (!text || !activeChatId) return;
+
+      const chat = state.chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+
+      const nowTime = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+      chat.messages.push({ sender: 'me', text, time: nowTime });
+      inp.value = '';
+      saveState();
+      renderChatMessages();
+
+      // Simulated live reply from partner
+      setTimeout(() => {
+        if (activeChatId !== chat.id) return;
+        const replyTime = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+        chat.messages.push({
+          sender: 'other',
+          text: `Rahmat! Belgilangan joy (${chat.meetupPlace}) va vaqt menga juda qulay. O‘sha yerda ko‘rishamiz! 🤝`,
+          time: replyTime
+        });
+        saveState();
+        renderChatMessages();
+      }, 900);
+    }
+
+    // Genre Filter
+    function setGenre(genre, el) {
+      currentGenre = genre;
+      document.querySelectorAll('#genrePills .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderBooks();
+    }
+
+    // Catalog Section Switcher
+    function switchCatalogSection(section) {
+      currentSection = section;
+      document.getElementById('tab-exchange').classList.toggle('active', section === 'exchange');
+      document.getElementById('tab-shop').classList.toggle('active', section === 'shop');
+      document.getElementById('exchangeSubFilters').style.display = section === 'exchange' ? 'flex' : 'none';
+      renderBooks();
+    }
+
+    function setExchangeModeFilter(mode, el) {
+      currentExchangeMode = mode;
+      document.querySelectorAll('.sub-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderBooks();
+    }
+
+    // Render Catalog
+    function renderBooks() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const list = document.getElementById('bookList');
+      list.innerHTML = '';
+
+      const filtered = state.books.filter(b => {
+        if (b.section !== currentSection) return false;
+        if (currentGenre !== 'Barchasi' && b.genre !== currentGenre) return false;
+        if (currentSection === 'exchange' && currentExchangeMode !== 'all' && b.mode !== currentExchangeMode) return false;
+        if (!q) return true;
+        return (
+          b.title.toLowerCase().includes(q) ||
+          b.author.toLowerCase().includes(q) ||
+          (b.location && b.location.toLowerCase().includes(q))
+        );
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px 12px; font-size:13px;">
+          So‘rovingiz bo‘yicha kitob topilmadi.
+        </div>`;
+        return;
+      }
+
+      filtered.forEach(book => {
+        const card = document.createElement('div');
+        card.className = 'book-card';
+
+        let badgeHtml = '';
+        let actionBtnHtml = '';
+
+        if (book.section === 'exchange') {
+          if (book.mode === 'swap') {
+            badgeHtml = `<span class="badge badge-swap">🔄 Almashish</span>`;
+            actionBtnHtml = `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'swap')">Almashish so‘rovi</button>`;
+          } else {
+            badgeHtml = `<span class="badge badge-lend">⏳ ${book.days} kun • ${book.deposit} BC</span>`;
+            actionBtnHtml = `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'lend')">Ijaraga olish (${book.deposit} BC)</button>`;
+          }
+        } else {
+          badgeHtml = `<span class="badge badge-shop">💰 ${book.price.toLocaleString()} so‘m</span>`;
+          actionBtnHtml = `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'shop')">Sotib olish</button>`;
+        }
+
+        card.innerHTML = `
+          <img src="${book.image}" class="book-cover" alt="${book.title}" />
+          <div class="book-info">
+            <div>
+              <div class="book-top">
+                ${badgeHtml}
+                <span class="passport-tag" onclick="openPassport('${book.id}')">🛂 #${book.id}</span>
+              </div>
+              <div class="book-title">${book.title}</div>
+              <div class="book-author">${book.author}</div>
+              <div class="book-owner-loc">👤 ${book.owner} • 📍 ${book.location || 'Urganch'}</div>
+            </div>
+            <div class="book-actions">
+              ${actionBtnHtml}
+              <button class="btn btn-secondary" onclick="openPassport('${book.id}')">QR</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // AI TAVSIYA ENGINE
+    function selectAiMood(mood, el) {
+      selectedAiMood = mood;
+      document.querySelectorAll('#aiMoodChips .mood-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      generateAiRecommendation();
+    }
+
+    function generateAiRecommendation() {
+      const custom = document.getElementById('aiCustomPrompt').value.toLowerCase().trim();
+      const query = (selectedAiMood + ' ' + custom).toLowerCase();
+      const box = document.getElementById('aiRecommendationsBox');
+
+      const scored = state.books.map(b => {
+        let score = 1;
+        const haystack = `${b.title} ${b.author} ${b.genre} ${b.aiTags || ''}`.toLowerCase();
+        if (query.includes('motivatsiya') || query.includes('odat') || query.includes('psixologiya')) {
+          if (b.genre === 'Psixologiya' || haystack.includes('odat')) score += 5;
+        }
+        if (query.includes('badiiy') || query.includes('yengil') || query.includes('falsafiy') || query.includes('charchoq')) {
+          if (b.genre === 'Badiiy') score += 5;
+        }
+        if (query.includes('biznes') || query.includes('startap') || query.includes('it')) {
+          if (b.genre === 'Biznes') score += 5;
+        }
+        if (query.includes('tarix') || query.includes('tafakkur')) {
+          if (b.genre === 'Tarix') score += 5;
+        }
+        return { book: b, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 2);
+
+      box.innerHTML = `
+        <div style="font-size:13px; color:#fbbf24; font-weight:700; margin-bottom:8px;">
+          🎯 Siz uchun tanlangan eng mos kitoblar:
+        </div>
+      ` + scored.map(({ book }) => `
+        <div class="ai-result-card">
+          <div style="display:flex; gap:12px;">
+            <img src="${book.image}" class="book-cover" alt="${book.title}" />
+            <div style="flex:1;">
+              <span class="badge badge-swap">AI Match: 96%</span>
+              <div class="book-title" style="margin-top:6px;">${book.title}</div>
+              <div class="book-author">${book.author} • 📍 ${book.location}</div>
+              <p style="font-size:12px; color:#cbd5e1; margin-top:6px; line-height:1.4;">
+                💡 ${book.aiReason || 'Sizning qiziqishlaringizga mos keladigan NookSwap katalogidagi kitob.'}
+              </p>
+              <div style="margin-top:10px;">
+                ${book.section === 'shop'
+                  ? `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'shop')">Sotib olish (${book.price.toLocaleString()} so‘m)</button>`
+                  : book.mode === 'lend'
+                    ? `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'lend')">Ijaraga olish (${book.deposit} BC)</button>`
+                    : `<button class="btn btn-primary" onclick="openActionModal('${book.id}', 'swap')">Almashish so‘rovi</button>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Add Book Mode Selection
+    function selectAddMode(mode, el) {
+      selectedAddMode = mode;
+      document.querySelectorAll('.mode-option').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+
+      document.getElementById('lendFields').style.display = mode === 'lend' ? 'block' : 'none';
+      document.getElementById('shopFields').style.display = mode === 'shop' ? 'block' : 'none';
+    }
+
+    // Image Upload
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 360;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedImageData = canvas.toDataURL('image/jpeg', 0.8);
+
+          const preview = document.getElementById('imagePreview');
+          preview.src = uploadedImageData;
+          preview.style.display = 'block';
+          document.getElementById('uploadPlaceholder').style.display = 'none';
+          document.getElementById('uploadBox').classList.remove('error-border');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Add New Book
+    function addNewBook() {
+      const uploadBox = document.getElementById('uploadBox');
+      const titleEl = document.getElementById('bookTitle');
+      const authorEl = document.getElementById('bookAuthor');
+      const locationEl = document.getElementById('bookLocation');
+      const genreEl = document.getElementById('bookGenre');
+      const noteEl = document.getElementById('bookNote');
+      const priceEl = document.getElementById('bookPrice');
+      const conditionEl = document.getElementById('bookCondition');
+      const lendDaysEl = document.getElementById('lendDays');
+
+      const title = titleEl.value.trim();
+      const author = authorEl.value.trim();
+      const location = locationEl.value.trim();
+      const genre = genreEl.value;
+      const note = noteEl.value.trim();
+      const isShop = selectedAddMode === 'shop';
+      const isLend = selectedAddMode === 'lend';
+      const priceVal = priceEl.value.trim();
+
+      let hasMissing = false;
+
+      if (!uploadedImageData) { uploadBox.classList.add('error-border'); hasMissing = true; }
+      if (!title) { titleEl.classList.add('error-border'); hasMissing = true; }
+      if (!author) { authorEl.classList.add('error-border'); hasMissing = true; }
+      if (!location) { locationEl.classList.add('error-border'); hasMissing = true; }
+      if (!genre) { genreEl.classList.add('error-border'); hasMissing = true; }
+      if (!note) { noteEl.classList.add('error-border'); hasMissing = true; }
+      if (isShop && (!priceVal || Number(priceVal) <= 0)) { priceEl.classList.add('error-border'); hasMissing = true; }
+      if (isShop && !conditionEl.value) { conditionEl.classList.add('error-border'); hasMissing = true; }
+      if (isLend && !lendDaysEl.value) { lendDaysEl.classList.add('error-border'); hasMissing = true; }
+
+      if (hasMissing) {
+        showToast('⚠️ Barcha * belgilangan qatorlarni to‘liq to‘ldiring!');
+        return;
+      }
+
+      const price = isShop ? Number(priceVal) : 0;
+      const condition = isShop ? conditionEl.value : 'Yaxshi';
+      const days = isLend ? Number(lendDaysEl.value) : 0;
+      const deposit = isLend ? (days === 7 ? 20 : days === 21 ? 40 : 30) : 0;
+
+      const newId = 'NS-' + (101 + state.books.length);
+
+      const newBook = {
+        id: newId,
+        section: isShop ? 'shop' : 'exchange',
+        mode: selectedAddMode,
+        genre,
+        title,
+        author,
+        owner: currentUserName,
+        location,
+        deposit,
+        days,
+        price,
+        condition,
+        aiTags: `${genre} ${title}`,
+        aiReason: `${currentUserName} tomonidan qo‘shilgan ${genre.toLowerCase()} janridagi kitob.`,
+        image: uploadedImageData,
+        history: [
+          { reader: `${currentUserName} (${location})`, date: new Date().toLocaleDateString('uz-UZ'), note }
+        ]
+      };
+
+      state.books.unshift(newBook);
+      if (!state.myShelf.includes(title)) {
+        state.myShelf.unshift(title);
+      }
+      state.coins += 20;
+      saveState();
+
+      titleEl.value = '';
+      authorEl.value = '';
+      locationEl.value = '';
+      noteEl.value = '';
+      priceEl.value = '';
+      uploadedImageData = null;
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('uploadPlaceholder').style.display = 'block';
+
+      showToast('🎉 Kitob joylandi! +20 BookCoins berildi');
+      switchNav('catalog');
+      switchCatalogSection(isShop ? 'shop' : 'exchange');
+    }
+
+    // UNIFIED ACTION MODAL
+    function openActionModal(bookId, type) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+
+      if (type === 'lend' && state.coins < book.deposit) {
+        showToast(`⚠️ Garov uchun ${book.deposit} BC kerak!`);
+        return;
+      }
+
+      pendingActionBookId = bookId;
+      pendingActionType = type;
+
+      const titleEl = document.getElementById('modalActionTitle');
+      const offerGroup = document.getElementById('offerSelectGroup');
+
+      if (type === 'swap') {
+        titleEl.textContent = '🔄 Almashish va uchrashuv';
+        offerGroup.style.display = 'block';
+        const select = document.getElementById('offerBookSelect');
+        select.innerHTML = state.myShelf.map(myBook =>
+          `<option value="Kitobga kitob: «${myBook}»">📚 Kitobga kitob: «${myBook}»</option>`
+        ).join('') + `<option value="BookCoins (30 BC) evaziga almashish">🪙 BookCoins (30 BC) evaziga almashish</option>`;
+      } else if (type === 'lend') {
+        titleEl.textContent = '⏳ Ijaraga olish va uchrashuv';
+        offerGroup.style.display = 'none';
+      } else {
+        titleEl.textContent = '🏷️ Sotib olish va uchrashuv';
+        offerGroup.style.display = 'none';
+      }
+
+      document.getElementById('exchangeTargetInfo').innerHTML =
+        `<b style="color:#ffffff;">«${book.title}»</b> (${book.owner} • 📍 ${book.location}) uchun uchrashuv joyi va vaqtini belgilang:`;
+
+      document.getElementById('exchangeModal').classList.add('open');
+    }
+
+    function confirmExchangeRequest() {
+      const book = state.books.find(b => b.id === pendingActionBookId);
+      if (!book) return;
+
+      const meetupPlace = document.getElementById('meetupPlaceSelect').value;
+      const meetupTime = document.getElementById('meetupTimeSelect').value;
+      const msg = document.getElementById('exchangeMessage').value.trim();
+
+      let offerText = '';
+      if (pendingActionType === 'swap') {
+        offerText = document.getElementById('offerBookSelect').value;
+      } else if (pendingActionType === 'lend') {
+        state.coins -= book.deposit;
+        state.frozen += book.deposit;
+        offerText = `${book.days} kunlik ijara (${book.deposit} BC garov)`;
+      } else {
+        offerText = `2nd Hand xarid (${book.price.toLocaleString()} so‘m)`;
+      }
+
+      const txId = Date.now();
+      const newChatId = 'chat-' + txId;
+      const firstMsg = msg || `Salom ${book.owner}! «${book.title}» kitobi bo‘yicha so‘rov yubordim. 📍 ${meetupPlace} (${meetupTime}) da ko‘rishsak bo‘ladimi?`;
+      const nowTime = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+      state.chats.unshift({
+        id: newChatId,
+        partnerName: book.owner,
+        partnerLocation: book.location || 'Urganch',
+        bookTitle: book.title,
+        meetupPlace,
+        meetupTime,
+        messages: [
+          { sender: 'me', text: firstMsg, time: nowTime }
+        ]
+      });
+
+      state.transactions.unshift({
+        id: txId,
+        chatId: newChatId,
+        bookId: book.id,
+        title: book.title,
+        ownerName: book.owner,
+        offer: offerText,
+        meetupPlace,
+        meetupTime,
+        type: pendingActionType,
+        deposit: pendingActionType === 'lend' ? book.deposit : 0,
+        days: pendingActionType === 'lend' ? book.days : 0,
+        handoffConfirmed: false
+      });
+
+      state.notifications.unshift({
+        id: txId + 1,
+        chatId: newChatId,
+        unread: true,
+        type: pendingActionType,
+        fromUser: currentUserName,
+        fromLocation: 'Xo‘jayli',
+        bookTitle: book.title,
+        offer: offerText,
+        meetupPlace,
+        meetupTime,
+        message: firstMsg,
+        time: 'Hozirgina',
+        status: 'sent'
+      });
+
+      saveState();
+      document.getElementById('exchangeModal').classList.remove('open');
+      document.getElementById('exchangeMessage').value = '';
+      showToast('✅ So‘rov yuborildi! Ichki chat ochildi');
+      openChatRoom(newChatId);
+    }
+
+    // Confirm Handoff / Book Received
+    function confirmHandoffCompleted(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+
+      if (tx.type === 'lend' && tx.deposit > 0) {
+        state.frozen -= tx.deposit;
+        state.coins += tx.deposit + 15;
+      } else {
+        state.coins += 15;
+      }
+
+      state.trust = Math.min(100, (state.trust || 98) + 2);
+      tx.handoffConfirmed = true;
+      saveState();
+      renderTransactions();
+      showToast('🎉 Almashuv tasdiqlandi! +15 BookCoins va +2% Trust Score qo‘shildi!');
+    }
+
+    // NOTIFICATIONS RENDER & ACTIONS
+    function renderNotifications() {
+      const box = document.getElementById('notificationsList');
+      if (!state.notifications.length) {
+        box.innerHTML = `<div style="background:var(--surface); padding:24px; border-radius:14px; text-align:center; color:var(--text-muted); font-size:13px;">
+          Hozircha yangi bildirishnomalar yo‘q.
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = state.notifications.map(n => {
+        if (n.isAnnouncement) {
+          return `
+            <div class="notif-card club-announce">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-club">📢 ${n.fromUser}</span>
+                <span style="font-size:11px; color:#fde68a;">${n.time}</span>
+              </div>
+              <div style="font-size:15px; font-weight:800; color:#ffffff; margin-top:8px;">
+                ${n.bookTitle}
+              </div>
+              <div style="font-size:13px; color:#fbbf24; font-weight:700; margin-top:3px;">
+                ${n.offer}
+              </div>
+              <p style="font-size:13px; color:#e2e8f0; margin-top:6px; line-height:1.45;">
+                ${n.message}
+              </p>
+              <div style="margin-top:10px;">
+                <button class="btn btn-primary" style="width:100%;" onclick="openTelegramChannel('${n.link}')">
+                  📲 Telegram kanalga o‘tish
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        const place = n.meetupPlace || 'Bookaholics Club yig‘ilishi';
+        const time = n.meetupTime || 'Kelishilgan vaqtda';
+        const targetChatId = n.chatId || 'chat-azizbek';
+
+        let actionHtml = '';
+        if (n.status === 'pending') {
+          actionHtml = `
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="btn btn-success" onclick="respondNotification(${n.id}, 'accepted')">✔ Qabul qilish</button>
+              <button class="btn btn-secondary" onclick="respondNotification(${n.id}, 'rejected')">✕ Rad etish</button>
+            </div>
+          `;
+        } else if (n.status === 'accepted') {
+          actionHtml = `
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+              <span class="badge badge-swap" style="align-self:flex-start;">✔ Uchrashuv tasdiqlandi</span>
+              <button class="btn btn-chat" onclick="openChatRoom('${targetChatId}')">
+                💬 Ilova ichida vaqt/joyni yozishish
+              </button>
+            </div>
+          `;
+        } else if (n.status === 'rejected') {
+          actionHtml = `<div style="margin-top:8px;"><span class="badge badge-rejected">✕ Rad etildi</span></div>`;
+        } else {
+          actionHtml = `
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+              <span class="badge badge-lend" style="align-self:flex-start;">📤 So‘rov yuborilgan</span>
+              <button class="btn btn-chat" onclick="openChatRoom('${targetChatId}')">
+                💬 Suhbatni ochish
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="notif-card ${n.unread ? 'unread' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; font-weight:800; color:#ffffff;">👤 ${n.fromUser} <span style="font-weight:500; color:var(--text-muted);">• 📍 ${n.fromLocation}</span></span>
+              <span style="font-size:11px; color:var(--text-muted);">${n.time}</span>
+            </div>
+            <div style="font-size:13.5px; margin-top:5px; color:#e2e8f0;">
+              Kitob: <b>«${n.bookTitle}»</b>
+            </div>
+            <div style="font-size:12.5px; color:var(--primary); font-weight:700; margin-top:3px;">
+              ${n.offer}
+            </div>
+            <div class="meetup-pill-box">
+              📍 <b>Joy:</b> ${place}<br>
+              🕒 <b>Vaqt:</b> ${time}
+            </div>
+            ${n.message ? `<div style="font-size:12.5px; color:#cbd5e1; background:var(--surface-soft); padding:7px 10px; border-radius:8px; margin-top:6px;">"${n.message}"</div>` : ''}
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function respondNotification(id, decision) {
+      const notif = state.notifications.find(n => n.id === id);
+      if (!notif) return;
+      notif.status = decision;
+      notif.unread = false;
+      if (decision === 'accepted') {
+        state.coins += 10;
+        showToast('✅ Qabul qilindi! Endi ichki chatda yozishishingiz mumkin.');
+      } else {
+        showToast('So‘rov rad etildi.');
+      }
+      saveState();
+      renderNotifications();
+    }
+
+    function markAllRead() {
+      state.notifications.forEach(n => n.unread = false);
+      saveState();
+      renderNotifications();
+      showToast('Barcha bildirishnomalar o‘qilgan deb belgilandi');
+    }
+
+    // THREADS RENDER & ACTIONS
+    function renderThreads() {
+      const feed = document.getElementById('threadsFeed');
+      feed.innerHTML = state.threads.map(t => `
+        <div class="thread-card">
+          <div class="thread-header">
+            <div class="thread-user">
+              <div class="avatar-circle">${t.author.charAt(0).toUpperCase()}</div>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:#ffffff;">${t.author} <span style="font-weight:500; font-size:12px; color:var(--text-muted);">• 📍 ${t.location}</span></div>
+                <div style="font-size:11px; color:var(--text-muted);">${t.time}</div>
+              </div>
+            </div>
+            <span class="badge badge-shop">${t.mood}</span>
+          </div>
+
+          <div class="thread-book-pill">📖 ${t.bookTitle}</div>
+
+          <div class="thread-body">${t.text}</div>
+
+          <div class="thread-footer">
+            <button class="thread-action ${t.liked ? 'liked' : ''}" onclick="toggleLikeThread(${t.id})">
+              ${t.liked ? '❤️' : '🤍'} ${t.likes}
+            </button>
+            <button class="thread-action" onclick="focusReply(${t.id})">
+              💬 ${t.replies.length} fikr
+            </button>
+          </div>
+
+          ${t.replies.length ? `
+            <div class="thread-replies">
+              ${t.replies.map(r => `
+                <div class="reply-item">
+                  <b style="color:#fbbf24;">${r.author}:</b> ${r.text}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div style="display:flex; gap:6px; margin-top:10px;">
+            <input type="text" id="reply-input-${t.id}" class="form-control" style="padding:7px 10px; font-size:12px;" placeholder="Javob yozish..." />
+            <button class="btn btn-secondary" style="padding:7px 11px;" onclick="addThreadReply(${t.id})">Yuborish</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function publishThread() {
+      const bookTitle = document.getElementById('threadBookName').value.trim();
+      const mood = document.getElementById('threadMood').value;
+      const text = document.getElementById('threadText').value.trim();
+
+      if (!bookTitle || !text) {
+        showToast('⚠️ Kitob nomi va fikringizni yozing!');
+        return;
+      }
+
+      state.threads.unshift({
+        id: Date.now(),
+        author: currentUserName,
+        location: 'Xo‘jayli',
+        bookTitle,
+        mood,
+        text,
+        time: 'Hozirgina',
+        likes: 1,
+        liked: true,
+        replies: []
+      });
+
+      state.coins += 5;
+      document.getElementById('threadBookName').value = '';
+      document.getElementById('threadText').value = '';
+      saveState();
+      renderThreads();
+      showToast('✨ Fikringiz ulashildi! +5 BookCoins berildi');
+    }
+
+    function toggleLikeThread(id) {
+      const t = state.threads.find(item => item.id === id);
+      if (!t) return;
+      t.liked = !t.liked;
+      t.likes += t.liked ? 1 : -1;
+      saveState();
+      renderThreads();
+    }
+
+    function focusReply(id) {
+      const inp = document.getElementById('reply-input-' + id);
+      if (inp) inp.focus();
+    }
+
+    function addThreadReply(id) {
+      const inp = document.getElementById('reply-input-' + id);
+      const val = inp.value.trim();
+      if (!val) return;
+      const t = state.threads.find(item => item.id === id);
+      if (!t) return;
+
+      t.replies.push({ author: currentUserName, text: val });
+      saveState();
+      renderThreads();
+    }
+
+    // Redeem Partner Rewards
+    function redeemReward(label, cost) {
+      if (state.coins < cost) {
+        showToast(`⚠️ Yetarli BookCoins yo‘q (${cost} BC kerak)`);
+        return;
+      }
+      state.coins -= cost;
+      saveState();
+      showToast(`🎁 ${label}`);
+    }
+
+    // Render Profile Transactions
+    function renderTransactions() {
+      const box = document.getElementById('activeTransactions');
+      if (!state.transactions.length) {
+        box.innerHTML = `<div style="background:var(--surface); padding:14px; border-radius:12px; font-size:12px; color:var(--text-muted); border:1px solid var(--border);">
+          Hozircha faol uchrashuv yoki almashuvlar yo‘q.
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = state.transactions.map(tx => {
+        const place = tx.meetupPlace || 'Bookaholics Club yig‘ilishi';
+        const time = tx.meetupTime || 'Kelishilgan vaqtda';
+        const targetChatId = tx.chatId || 'chat-azizbek';
+
+        return `
+          <div class="tx-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-size:14px; font-weight:800; color:#ffffff;">${tx.title} (#${tx.bookId})</div>
+                <div style="font-size:12px; color:var(--primary); margin-top:2px; font-weight:600;">
+                  ${tx.offer}
+                </div>
+              </div>
+              ${tx.handoffConfirmed
+                ? `<span class="badge badge-done">✅ Almashildi</span>`
+                : `<span class="badge badge-swap">Uchrashuv kutilmoqda</span>`
+              }
+            </div>
+
+            <div class="meetup-pill-box">
+              👤 <b>Egasi:</b> ${tx.ownerName || 'Kitob egasi'}<br>
+              📍 <b>Joy:</b> ${place}<br>
+              🕒 <b>Vaqt:</b> ${time}
+            </div>
+
+            ${!tx.handoffConfirmed ? `
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn btn-chat" onclick="openChatRoom('${targetChatId}')">
+                  💬 Ichki chatda yozish
+                </button>
+                <button class="btn btn-primary" onclick="confirmHandoffCompleted(${tx.id})">
+                  🤝 Kitobni oldim (+15 BC)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Book Passport Modal
+    function openPassport(bookId) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+      activePassportBookId = bookId;
+
+      document.getElementById('modalPassportId').textContent = `Book ID: #${book.id} • ${book.title}`;
+      const qrData = encodeURIComponent(`https://purkhanovass.github.io/NookSwap/?book=${book.id}`);
+      document.getElementById('modalQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
+
+      renderPassportHistory(book);
+      document.getElementById('passportModal').classList.add('open');
+    }
+
+    function renderPassportHistory(book) {
+      const container = document.getElementById('modalHistory');
+      container.innerHTML = book.history.map(h => `
+        <div class="history-item">
+          <div style="font-size:12px; font-weight:700; color:#ffffff;">${h.reader} <span style="color:var(--text-muted); font-weight:400;">• ${h.date}</span></div>
+          <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">"${h.note}"</div>
+        </div>
+      `).join('');
+    }
+
+    function addPassportEntry() {
+      const input = document.getElementById('newPassportComment');
+      const text = input.value.trim();
+      if (!text || !activePassportBookId) return;
+
+      const book = state.books.find(b => b.id === activePassportBookId);
+      book.history.push({
+        reader: currentUserName,
+        date: new Date().toLocaleDateString('uz-UZ'),
+        note: text
+      });
+      input.value = '';
+      saveState();
+      renderPassportHistory(book);
+      showToast('✍️ Book Passport tarixiga yangi sahifa qo‘shildi!');
+    }
+
+    function closeModal(e, modalId) {
+      if (e.target.id === modalId) {
+        document.getElementById(modalId).classList.remove('open');
+      }
+    }
+
+    // Init
+    updateBalances();
+    updateNotifBadge();
+    renderBooks();
+  </script>
+</body>
+</html>
